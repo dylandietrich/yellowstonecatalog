@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyMed - Yellowstone Safety Equipment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #001777;
+            --accent-orange: #dc4405;
+            --white: #ffffff;
+            --black: #000000;
+            --dark-bg: #000000;
+            --medium-bg: #001777;
+            --light-bg: rgba(0, 23, 119, 0.3);
+            --text-light: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --success-green: #10b981;
+            --danger-red: #dc4405;
+            --card-bg: rgba(0, 23, 119, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--black);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 23, 119, 0.02) 2px,
+                    rgba(0, 23, 119, 0.02) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            padding: 1rem 0;
+            border-bottom: 3px solid var(--accent-orange);
+            background: var(--white);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-left {
+            justify-self: start;
+        }
+
+        .header-center {
+            justify-self: center;
+        }
+
+        .header-right {
+            justify-self: end;
+        }
+
+        .customer-logo {
+            max-width: 500px;
+            max-height: 85px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        h1 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-orange);
+        }
+
+        .vendor-banner {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            color: var(--white);
+            text-align: center;
+            padding: 0.5rem 1rem;
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--accent-orange);
+            box-shadow: 0 2px 8px rgba(0, 23, 119, 0.15);
+        }
+
+        .vendor-banner span {
+            display: inline-block;
+            padding: 0.25rem 0;
+        }
+
+        .vendor-banner strong {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        .cart-toggle {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, var(--primary-blue) 100%);
+            border: none;
+            padding: 0.875rem 1.75rem;
+            border-radius: 8px;
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 68, 5, 0.3);
+            position: relative;
+            color: var(--white);
+        }
+
+        .cart-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(220, 68, 5, 0.5);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-orange);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(220, 68, 5, 0.4);
+        }
+
+        main {
+            padding: 3rem 0;
+        }
+
+        .category-tabs {
+            position: sticky;
+            top: 105px;
+            background: linear-gradient(180deg, #e8edf2 0%, #f4f6f8 50%, var(--white) 100%);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-top: 1px solid rgba(0, 23, 119, 0.08);
+            z-index: 98;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            padding: 0.85rem 1.75rem;
+            background: linear-gradient(135deg, var(--white) 0%, #ffffff 100%);
+            border: 2px solid rgba(0, 23, 119, 0.25);
+            border-radius: 10px;
+            color: var(--primary-blue);
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .category-tab:hover {
+            background: linear-gradient(135deg, #fef9f5 0%, #fff5ed 100%);
+            border-color: var(--accent-orange);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(220, 68, 5, 0.2);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            color: var(--white);
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(0, 23, 119, 0.25);
+        }
+
+        .category-tab.active:hover {
+            transform: translateY(-2px);
+        }
+
+        .category {
+            margin-bottom: 3rem;
+            animation: slideUp 0.6s ease-out;
+            scroll-margin-top: 180px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-title {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--accent-orange);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(180deg, var(--accent-orange) 0%, var(--primary-blue) 100%);
+            border-radius: 2px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border: 2px solid rgba(0, 23, 119, 0.1);
+            border-radius: 12px;
+            padding: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .custom-logo-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff7f50 100%);
+            color: white;
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(220, 68, 5, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .custom-logo-badge::before {
+            content: '★';
+            font-size: 0.9rem;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            background: white;
+            border-bottom: 2px solid var(--accent-orange);
+            padding: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        /* Special styling for small products that need more space */
+        .product-image.img-small {
+            padding: 3rem;
+            object-fit: scale-down;
+        }
+
+        /* Specific products that need extra padding */
+        [data-part="PIP267-HPF210C"] .product-image,
+        [data-part="2634"] .product-image {
+            padding: 3.5rem;
+            height: 280px;
+        }
+
+        .product-content {
+            padding: 1.5rem;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange) 0%, var(--primary-blue) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(220, 68, 5, 0.15);
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--black);
+            line-height: 1.4;
+            min-height: 2.8em;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .product-part {
+            font-size: 0.875rem;
+            color: rgba(0, 0, 0, 0.6);
+            font-family: 'Courier New', monospace;
+        }
+
+        .product-price {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+
+        .add-to-cart-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .size-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .size-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--black);
+        }
+
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .size-option {
+            padding: 0.4rem 0.75rem;
+            border: 2px solid rgba(0, 23, 119, 0.2);
+            border-radius: 6px;
+            background: var(--white);
+            color: var(--black);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .size-option:hover {
+            border-color: var(--accent-orange);
+            background: rgba(220, 68, 5, 0.05);
+        }
+
+        .size-option.selected {
+            border-color: var(--accent-orange);
+            background: var(--accent-orange);
+            color: var(--white);
+        }
+
+        .quantity-and-add {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .quantity-input {
+            width: 70px;
+            padding: 0.5rem;
+            background: var(--white);
+            border: 2px solid rgba(0, 23, 119, 0.2);
+            border-radius: 6px;
+            color: var(--black);
+            font-size: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+
+        .add-btn {
+            flex: 1;
+            background: var(--primary-blue);
+            border: 1px solid var(--accent-orange);
+            color: var(--white);
+            padding: 0.625rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-btn:hover {
+            background: var(--accent-orange);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: -600px;
+            top: 0;
+            width: 600px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--white) 0%, #f8f9fa 100%);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.15);
+            transition: right 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            border-left: 4px solid var(--accent-orange);
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            border-bottom: 3px solid var(--accent-orange);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 23, 119, 0.2);
+        }
+
+        .cart-header h2 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--white);
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 2.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .close-cart:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--accent-orange);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            background: var(--white);
+        }
+
+        .cart-items::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .cart-items::-webkit-scrollbar-track {
+            background: rgba(0, 23, 119, 0.05);
+            border-radius: 10px;
+        }
+
+        .cart-items::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--accent-orange) 0%, var(--primary-blue) 100%);
+            border-radius: 10px;
+        }
+
+        .cart-items::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ff7f50 0%, #002a99 100%);
+        }
+
+        .cart-item {
+            background: linear-gradient(135deg, rgba(0, 23, 119, 0.03) 0%, rgba(220, 68, 5, 0.02) 100%);
+            border: 2px solid rgba(0, 23, 119, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .cart-item:hover {
+            border-color: var(--accent-orange);
+            box-shadow: 0 4px 15px rgba(220, 68, 5, 0.12);
+            transform: translateX(-4px);
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+            gap: 1rem;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            font-size: 1rem;
+            flex: 1;
+            color: var(--primary-blue);
+            line-height: 1.5;
+        }
+
+        .remove-item {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff7f50 100%);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(220, 68, 5, 0.3);
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .remove-item:hover {
+            background: linear-gradient(135deg, #ff7f50 0%, var(--accent-orange) 100%);
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 4px 12px rgba(220, 68, 5, 0.4);
+        }
+
+        .cart-item-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: rgba(0, 0, 0, 0.7);
+            padding-top: 0.65rem;
+            border-top: 1px solid rgba(0, 23, 119, 0.1);
+        }
+
+        .cart-item-price {
+            color: var(--accent-orange);
+            font-weight: 700;
+            font-size: 1.3rem;
+            font-family: 'Barlow Semi Condensed', sans-serif;
+        }
+
+        .cart-shipping-info {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--primary-blue);
+        }
+
+        .shipping-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .shipping-line.free-shipping {
+            color: var(--primary-blue);
+        }
+
+        .shipping-line.free-shipping .shipping-amount {
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        .shipping-amount {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .shipping-notice {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(220, 68, 5, 0.1);
+            border-left: 3px solid var(--accent-orange);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        .shipping-notice.free-notice {
+            background: rgba(0, 23, 119, 0.1);
+            border-left: 3px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .minimum-order-warning {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 68, 5, 0.08) 100%);
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #dc2626;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .minimum-order-warning div:last-child {
+            color: #666 !important;
+            font-weight: 500;
+        }
+
+        .cart-summary {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(180deg, var(--white) 0%, #f0f4f8 100%);
+            border-top: 3px solid var(--accent-orange);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .cart-total {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            padding: 0.6rem 0.85rem;
+            background: linear-gradient(135deg, rgba(0, 23, 119, 0.05) 0%, rgba(220, 68, 5, 0.03) 100%);
+            border-radius: 8px;
+            border: 2px solid rgba(0, 23, 119, 0.1);
+        }
+
+        .cart-total span:first-child {
+            color: var(--primary-blue);
+        }
+
+        .cart-total-amount {
+            color: var(--accent-orange);
+        }
+
+        .po-input {
+            width: 100%;
+            padding: 0.55rem 0.85rem;
+            background: var(--white);
+            border: 2px solid rgba(0, 23, 119, 0.2);
+            border-radius: 8px;
+            color: var(--black);
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .po-input:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 4px rgba(220, 68, 5, 0.1), 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .po-input::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 0.7rem;
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff7f50 100%);
+            border: none;
+            border-radius: 8px;
+            color: var(--white);
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 68, 5, 0.3);
+            margin-bottom: 0.4rem;
+        }
+
+        .checkout-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(220, 68, 5, 0.5);
+            background: linear-gradient(135deg, #ff7f50 0%, var(--accent-orange) 100%);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #999 0%, #777 100%);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 1.5rem;
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        .empty-cart-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.25;
+            filter: grayscale(100%);
+        }
+
+        .empty-cart p {
+            font-size: 1.1rem;
+            color: rgba(0, 23, 119, 0.4);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .quote-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--accent-orange);
+        }
+
+        .quote-modal.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .quote-modal h3 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.75rem;
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(0, 23, 119, 0.2);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(220, 68, 5, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff7f50 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(220, 68, 5, 0.3);
+        }
+
+        .modal-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 68, 5, 0.4);
+        }
+
+        .modal-btn-secondary {
+            background: var(--white);
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .quote-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            border: none;
+            border-radius: 8px;
+            color: var(--white);
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 23, 119, 0.3);
+        }
+
+        .quote-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 23, 119, 0.4);
+        }
+
+        .quote-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--success-green);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+            font-weight: 600;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Password Protection Overlay */
+        .password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .password-overlay.hidden {
+            display: none;
+        }
+
+        .password-box {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .password-box h2 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 2rem;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .password-box p {
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+
+        .password-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(0, 23, 119, 0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(220, 68, 5, 0.1);
+        }
+
+        .password-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff7f50 100%);
+            border: none;
+            border-radius: 8px;
+            color: var(--white);
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 68, 5, 0.3);
+        }
+
+        .password-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(220, 68, 5, 0.5);
+        }
+
+        .password-error {
+            color: #dc2626;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .password-error.show {
+            display: block;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.unlocked {
+            display: block;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #002a99 100%);
+            color: var(--white);
+            padding: 4rem 0;
+            margin-top: 4rem;
+        }
+
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .contact-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .contact-header h2 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            color: var(--white);
+        }
+
+        .contact-header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .contact-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .contact-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .contact-card h3 {
+            font-family: 'Barlow Semi Condensed', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-orange);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .contact-card h3::before {
+            content: '●';
+            font-size: 1rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .contact-item strong {
+            color: var(--accent-orange);
+            min-width: 60px;
+        }
+
+        .contact-item a {
+            color: var(--white);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-item a:hover {
+            color: var(--accent-orange);
+        }
+
+        .request-form-note {
+            background: rgba(220, 68, 5, 0.2);
+            border-left: 4px solid var(--accent-orange);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .request-form-note p {
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-tabs {
+                top: 77px;
+            }
+
+            .category-tab {
+                font-size: 0.85rem;
+                padding: 0.6rem 1.25rem;
+            }
+
+            .category {
+                scroll-margin-top: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Protection Overlay -->
+    <div class="password-overlay" id="passwordOverlay">
+        <div class="password-box">
+            <h2>SafetyMed Supply</h2>
+            <p style="font-size: 1.1rem; font-weight: 600; color: var(--primary-blue); margin-bottom: 0.5rem;">for Yellowstone Landscape</p>
+            <p>Enter password to access the catalog</p>
+            <form id="passwordForm" onsubmit="checkPassword(event)">
+                <div class="password-input-group">
+                    <input 
+                        type="password" 
+                        class="password-input" 
+                        id="passwordInput" 
+                        placeholder="Enter password"
+                        required
+                    >
+                </div>
+                <button type="submit" class="password-submit">Access Catalog</button>
+                <div class="password-error" id="passwordError">Incorrect password. Please try again.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until password is correct) -->
+    <div class="main-content" id="mainContent">
+    <div class="overlay" id="overlay"></div>
+    
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>SafetyMed Supply</h1>
+                </div>
+                <div class="header-center">
+                    <img src="https://i.ibb.co/k6X8wSRS/yellowstone-logo.png" alt="Yellowstone Landscape" class="customer-logo">
+                </div>
+                <div class="header-right">
+                    <button class="cart-toggle" onclick="toggleCart()">
+                        View Cart
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Vendor Banner -->
+    <div class="vendor-banner">
+        <span>SafetyMed an Approved Vendor for <strong>Yellowstone Landscape</strong></span>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="category-tabs">
+                <div class="tabs-wrapper" id="categoryTabs"></div>
+            </div>
+            <div id="productsContainer"></div>
+        </div>
+    </main>
+
+    <!-- Contact Section -->
+    <section class="contact-section">
+        <div class="contact-container">
+            <div class="contact-header">
+                <h2>Contact Us</h2>
+                <p>Need a product not listed? Have questions? We're here to help!</p>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3>Sales Representative</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <strong>Name:</strong>
+                            <span>Dylan Michael</span>
+                        </div>
+                        <div class="contact-item">
+                            <strong>Phone:</strong>
+                            <a href="tel:+17133194800">(713) 319-4800</a>
+                        </div>
+                        <div class="contact-item">
+                            <strong>Email:</strong>
+                            <a href="mailto:dylan@safetymed.com">dylan@safetymed.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-card">
+                    <h3>General Inquiries</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <strong>Email:</strong>
+                            <a href="mailto:sales@safetymed.com">sales@safetymed.com</a>
+                        </div>
+                        <div class="contact-item">
+                            <strong>Phone:</strong>
+                            <a href="tel:+18003988911">(800) 398-8911</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-card">
+                    <h3>Our Location</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <span>
+                                SafetyMed, LLC<br>
+                                1700 Wirt Road<br>
+                                Houston, TX 77055
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="request-form-note">
+                <p>📋 Need a product not listed? Contact Dylan or email sales@safetymed.com for special requests and quotes!</p>
+            </div>
+        </div>
+    </section>
+
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span class="cart-total-amount" id="cartTotal">$0.00</span>
+            </div>
+            <button class="quote-btn" onclick="openQuoteModal()" id="quoteBtn" disabled>
+                Create Quote
+            </button>
+            <input type="text" class="po-input" id="poNumber" placeholder="Enter PO Number (Required)">
+            <button class="checkout-btn" onclick="submitOrder()" id="checkoutBtn" disabled>
+                Submit Order
+            </button>
+        </div>
+    </aside>
+
+    <div class="quote-modal" id="quoteModal">
+        <h3>Create Quote</h3>
+        <form id="quoteForm">
+            <div class="form-group">
+                <label for="customerName">Contact Name *</label>
+                <input type="text" id="customerName" required>
+            </div>
+            <div class="form-group">
+                <label for="customerEmail">Email *</label>
+                <input type="email" id="customerEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="customerCompany">Company Name *</label>
+                <input type="text" id="customerCompany" required>
+            </div>
+            <div class="form-group">
+                <label for="shipAddress">Shipping Address *</label>
+                <textarea id="shipAddress" required placeholder="Street Address"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="shipCity">City *</label>
+                <input type="text" id="shipCity" required>
+            </div>
+            <div class="form-group">
+                <label for="shipState">State *</label>
+                <input type="text" id="shipState" required>
+            </div>
+            <div class="form-group">
+                <label for="shipZip">ZIP Code *</label>
+                <input type="text" id="shipZip" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="modal-btn modal-btn-secondary" onclick="closeQuoteModal()">Cancel</button>
+                <button type="submit" class="modal-btn modal-btn-primary">Generate Quote PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        const products = [
+            {"category": "SAFETY VESTS", "name": "YELLOWSTONE 1284 HiVis Safety Vest, Lime, Class 2", "part_number": "YS1284", "price": 9.95, "uom": "EA", "image": "https://i.ibb.co/Z1JQjNCr/YS1284.png", "sizes": ["Small", "Medium", "Large", "XL", "2XL", "3XL", "4XL", "5XL"]},
+            {"category": "SAFETY VESTS", "name": "YELLOWSTONE 1287 HiVis Safety Vest, Lime, Class 2, 2\" Silver/4\" Orange", "part_number": "YS1287", "price": 10.65, "uom": "EA", "image": "https://i.ibb.co/kg6XxbMD/YS1287.png", "sizes": ["Small", "Medium", "Large", "XL", "2XL", "3XL", "4XL", "5XL"]},
+            {"category": "SAFETY VESTS", "name": "YELLOWSTONE 1293 HiVis Safety Vest, Lime, Class 3, 2\" Silver/4\" Orange", "part_number": "YS1293", "price": 14.7, "uom": "EA", "image": "https://i.ibb.co/0ygqMvKp/YS1293.png", "sizes": ["Small", "Medium", "Large", "XL", "2XL", "3XL", "4XL", "5XL"]},
+            {"category": "SAFETY GLASSES", "name": "Radians Mirage Clear Safety Glasses", "part_number": "RN2MR0110ID", "price": 13.95, "uom": "DZ", "image": "https://i.ibb.co/QF3x2grh/RN2MR0110ID.png"},
+            {"category": "SAFETY GLASSES", "name": "Radians Mirage Smoke Safety Glasses", "part_number": "RN2MR0120ID", "price": 14.45, "uom": "DZ", "image": "https://i.ibb.co/WWQ9f2f3/RN2MR0120ID.png"},
+            {"category": "SAFETY GLASSES", "name": "RADNOR Classic Clear Frameless Safety Glasses", "part_number": "RAD64051205", "price": 19.8, "uom": "DZ", "image": "https://i.ibb.co/1wRRxnQ/RAD64051205.png"},
+            {"category": "SAFETY GLASSES", "name": "RADNOR Classic Gray Frameless Safety Glasses", "part_number": "RAD64051206", "price": 22.68, "uom": "DZ", "image": "https://i.ibb.co/7xr25nhr/RAD64051206.png"},
+            {"category": "GLOVES", "name": "Iron-Tek 1/2 Coated Work Glove", "part_number": "4860", "price": 45.85, "uom": "DZ", "image": "https://i.ibb.co/gbhzFBZQ/4860.png", "sizes": ["Small", "Medium", "Large", "XL", "2XL"]},
+            {"category": "GLOVES", "name": "PIP MaxiFlex Ultimate 1/2 Coated Glove", "part_number": "PIP34-874", "price": 56.06, "uom": "DZ", "image": "https://i.ibb.co/ns6rpH5C/PIP34-874.png", "sizes": ["Small", "Medium", "Large", "XL", "2XL", "3XL"]},
+            {"category": "GLOVES", "name": "Hi-Vis Lime Black Latex Coated Palm", "part_number": "S03300BLP", "price": 27.95, "uom": "DZ", "image": "https://i.ibb.co/jZRvxPDj/S03300BLP.png", "sizes": ["Medium", "Large"]},
+            {"category": "GLOVES", "name": "RADNOR Large Natural Cowhide Leather Unlined Drivers Gloves", "part_number": "RAD64057402", "price": 4.46, "uom": "PR", "image": "https://i.ibb.co/LzwTFQ4x/RAD64057402.png", "sizes": ["Small", "Medium", "Large", "XL"]},
+            {"category": "GLOVES", "name": "4 mil Disposable Nitrile Gloves 100/bx", "part_number": "NG100", "price": 9.95, "uom": "DZ", "image": "https://i.ibb.co/gM5ZqL5p/NG100.jpg", "sizes": ["Small", "Medium", "Large", "XL", "2XL"]},
+            {"category": "HARD HATS", "name": "Yellowstone Full Brim Hard Hat with Nylon Suspension and 4/6 Ratchet Closure, White", "part_number": "YS-3970-W", "price": 14.95, "uom": "EA", "image": "https://i.ibb.co/8njLNYdH/YS-3970-W.jpg"},
+            {"category": "HARD HATS", "name": "PIP Hi-Vis Yellow Mesh/Polyester EZ-Cool Sun Shield", "part_number": "PIP396-850-LY", "price": 11.15, "uom": "EA", "image": "https://i.ibb.co/wFpDRPfC/PIP396-850-LY.png"},
+            {"category": "EARPLUGS", "name": "PIP Bullet Corded Earplugs, 100/Box", "part_number": "PIP267-HPF210C", "price": 22.56, "uom": "BX", "image": "https://i.ibb.co/LDXCBm2j/PIP267-HPF210C.jpg"},
+            {"category": "EARPLUGS", "name": "PIP Bullet Uncored Earplugs, 200/Box", "part_number": "PIP267-HPF210", "price": 21.63, "uom": "BX", "image": "https://i.ibb.co/Y4tGLd9P/PIP267-HPF210.png"},
+            {"category": "FIRST AID KITS", "name": "10 Person Class A Plastic First Aid Kit", "part_number": "4141", "price": 19.92, "uom": "EA", "image": "https://i.ibb.co/HpMSHWPn/4141.png"},
+            {"category": "FIRST AID KITS", "name": "25 Person Class A Plastic First Aid Kit", "part_number": "4143", "price": 24.95, "uom": "EA", "image": "https://i.ibb.co/RkSqwCBv/4143.png"},
+            {"category": "FIRST AID KITS", "name": "100 Person First Aid Cabinet", "part_number": "AU390574", "price": 199.99, "uom": "EA", "image": "https://i.ibb.co/27yJMZ2q/AU390574.png"},
+            {"category": "FIRST AID KITS", "name": "100 Person First Aid Kit Refill", "part_number": "AU36155R", "price": 103.2, "uom": "EA", "image": "https://i.ibb.co/zhLpdKny/AU36155R.jpg"},
+            {"category": "FIRST AID KITS", "name": "Portable Trauma Kit", "part_number": "AU3510FR", "price": 115.54, "uom": "EA", "image": "https://i.ibb.co/gb1Gdfzf/AU3510FR.png"},
+            {"category": "HYDRATION", "name": "Sqwincher Sports Drink Mix, Powder 2.5gal, Assorted Flavors, 32 packages", "part_number": "KPG159016044", "price": 146.01, "uom": "CASE", "image": "https://i.ibb.co/TBhXy56r/KPG159016044.png"},
+            {"category": "HYDRATION", "name": "Sqwincher Sports Drink Mix, Powder 2.5gal, Fruit Punch, 32 packages", "part_number": "KPG159016042", "price": 146.01, "uom": "CASE", "image": "https://i.ibb.co/jPhxM0LX/KPG159016042.png"},
+            {"category": "HYDRATION", "name": "Sqwincher Sports Drink Mix, Powder 2.5gal, Grape Flavor, 32 packages", "part_number": "KPG159016046", "price": 146.01, "uom": "CASE", "image": "https://i.ibb.co/HDf0XmGm/KPG159016046.png"},
+            {"category": "HYDRATION", "name": "Sqwincher 23.83 Ounce Orange Flavor Powder Concentrate Package Electrolyte Drink", "part_number": "KPG159016041", "price": 146.01, "uom": "CASE", "image": "https://i.ibb.co/KpBCknB6/KPG159016041.png"},
+            {"category": "HYDRATION", "name": "Sqwincher 23.83 Ounce Lemon Lime Flavor Powder Concentrate Package Electrolyte Drink", "part_number": "KPG159016043", "price": 146.01, "uom": "CASE", "image": "https://i.ibb.co/Q370Vq3q/KPG159016043.png"},
+            {"category": "HYDRATION", "name": "Sqwincher 3 Ounce Assorted Flavors Electrolyte Freezer Pop No High Fructose Corn Syrup, 15 Pack/Case", "part_number": "KPG159200201", "price": 46.69, "uom": "CASE", "image": "https://i.ibb.co/Q7S4tZ3J/KPG159200201.png"},
+            {"category": "HYDRATION", "name": "Sqwincher 5 Gallon Yellow And Blue Cooler", "part_number": "KPG158400104", "price": 70.58, "uom": "EA", "image": "https://i.ibb.co/CsJRpQXs/KPG158400104.png"},
+            {"category": "OUTDOORS", "name": "Ivy X Post-Contact Towelettes 25/bx", "part_number": "56470", "price": 16.19, "uom": "BX", "image": "https://i.ibb.co/CpV9Nvs3/56470.png"},
+            {"category": "OUTDOORS", "name": "Ivy X Pre-Contact Barrier Towelettes 25/bx", "part_number": "56440", "price": 19.6, "uom": "BX", "image": "https://i.ibb.co/twyKtyz9/56440.png"},
+            {"category": "OUTDOORS", "name": "Acme-United Corporation 4 Ounce Bottle IvyX Post-Contact Cleanser", "part_number": "AU391072", "price": 7.80, "uom": "EA", "image": "https://i.ibb.co/35WbXjhk/AU391072.png"},
+            {"category": "SPILL KIT", "name": "Universal Spill Kit in Clear Zip Bag", "part_number": "ZIPKITU-1007", "price": 35.95, "uom": "EA", "image": "https://i.ibb.co/4Z0pBLr7/ZIPKITU-1007.png"},
+            {"category": "SPILL KIT", "name": "15\" X 17\" Gray Polypropylene Sorbent Pad", "part_number": "RAD64055740", "price": 54.37, "uom": "EA", "image": "https://i.ibb.co/NdSVLFd8/RAD64055740.png"},
+            {"category": "SPILL KIT", "name": "15\" X 17\" White Polypropylene Sorbent Pad", "part_number": "RAD64055730", "price": 44.29, "uom": "EA", "image": "https://i.ibb.co/k2RXRYFb/RAD64055730.png"}
+        ];
+
+        let cart = [];
+        let selectedSizes = {}; // Track selected size for each product
+        let usedQuoteNumbers = new Set(); // Track used quote numbers to prevent duplicates
+
+        // Generate random 5-digit quote number starting with YS
+        function generateQuoteNumber() {
+            let quoteNumber;
+            do {
+                // Generate random 5-digit number (10000-99999)
+                const randomNum = Math.floor(Math.random() * 90000) + 10000;
+                quoteNumber = `YS${randomNum}`;
+            } while (usedQuoteNumbers.has(quoteNumber)); // Keep generating until we get a unique one
+            
+            usedQuoteNumbers.add(quoteNumber);
+            
+            // Store used numbers in localStorage to persist across sessions
+            localStorage.setItem('safetymed_used_quotes', JSON.stringify([...usedQuoteNumbers]));
+            
+            return quoteNumber;
+        }
+
+        // Load previously used quote numbers from localStorage
+        function loadUsedQuoteNumbers() {
+            const stored = localStorage.getItem('safetymed_used_quotes');
+            if (stored) {
+                try {
+                    const numbers = JSON.parse(stored);
+                    usedQuoteNumbers = new Set(numbers);
+                } catch (e) {
+                    usedQuoteNumbers = new Set();
+                }
+            }
+        }
+
+        // Initialize used quote numbers
+        loadUsedQuoteNumbers();
+
+        function createCategoryId(categoryName) {
+            return categoryName.toLowerCase().replace(/\s+/g, '-');
+        }
+
+        function renderCategoryTabs() {
+            const categories = [...new Set(products.map(p => p.category))];
+            const tabsContainer = document.getElementById('categoryTabs');
+            
+            tabsContainer.innerHTML = categories.map(category => `
+                <button class="category-tab" onclick="scrollToCategory('${createCategoryId(category)}')" data-category="${createCategoryId(category)}">
+                    ${category}
+                </button>
+            `).join('');
+        }
+
+        function scrollToCategory(categoryId) {
+            const categoryElement = document.getElementById(categoryId);
+            if (categoryElement) {
+                categoryElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                updateActiveTab(categoryId);
+            }
+        }
+
+        function updateActiveTab(activeCategoryId) {
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => {
+                if (tab.dataset.category === activeCategoryId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+        }
+
+        // Intersection Observer to update active tab on scroll
+        function setupScrollObserver() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '-180px 0px -50% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateActiveTab(entry.target.id);
+                    }
+                });
+            }, observerOptions);
+
+            const categories = document.querySelectorAll('.category');
+            categories.forEach(category => observer.observe(category));
+        }
+
+        function selectSize(partNumber, size) {
+            // Update selected size
+            selectedSizes[partNumber] = size;
+            
+            // Update UI to show selected size
+            const sizeContainer = document.getElementById(`sizes-${partNumber}`);
+            const sizeOptions = sizeContainer.querySelectorAll('.size-option');
+            sizeOptions.forEach(option => {
+                if (option.dataset.size === size) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+
+        function renderProducts() {
+            const categories = [...new Set(products.map(p => p.category))];
+            const container = document.getElementById('productsContainer');
+            
+            let delay = 0;
+            categories.forEach(category => {
+                const categoryProducts = products.filter(p => p.category === category);
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                categoryDiv.id = createCategoryId(category);
+                categoryDiv.style.animationDelay = `${delay}s`;
+                delay += 0.1;
+                
+                categoryDiv.innerHTML = `
+                    <h2 class="category-title">${category}</h2>
+                    <div class="products-grid">
+                        ${categoryProducts.map(product => `
+                            <div class="product-card" data-part="${product.part_number}">
+                                ${(product.category === 'SAFETY VESTS' || product.part_number === 'YS-3970-W') ? '<div class="custom-logo-badge">Custom Logoed</div>' : ''}
+                                <img src="${product.image}" alt="${product.name}" class="product-image">
+                                <div class="product-content">
+                                    <div class="product-name">${product.name}</div>
+                                    <div class="product-details">
+                                        <span class="product-part">${product.part_number} | ${product.uom}</span>
+                                        <span class="product-price">$${product.price.toFixed(2)}</span>
+                                    </div>
+                                    <div class="add-to-cart-section">
+                                        ${product.sizes ? `
+                                            <div class="size-selector">
+                                                <span class="size-label">Select Size:</span>
+                                                <div class="size-options" id="sizes-${product.part_number}">
+                                                    ${product.sizes.map(size => `
+                                                        <div class="size-option" onclick="selectSize('${product.part_number}', '${size}')" data-size="${size}">
+                                                            ${size}
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        ` : ''}
+                                        <div class="quantity-and-add">
+                                            <input type="number" class="quantity-input" value="1" min="1" id="qty-${product.part_number}">
+                                            <button class="add-btn" onclick="addToCart('${product.part_number}')" id="add-btn-${product.part_number}">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(categoryDiv);
+            });
+
+            // Render tabs after products are loaded
+            renderCategoryTabs();
+            
+            // Setup scroll observer after a small delay to ensure DOM is ready
+            setTimeout(setupScrollObserver, 100);
+        }
+
+        function addToCart(partNumber) {
+            const product = products.find(p => p.part_number === partNumber);
+            const quantity = parseInt(document.getElementById(`qty-${partNumber}`).value);
+            
+            // Check if product requires size selection
+            if (product.sizes && !selectedSizes[partNumber]) {
+                alert('Please select a size before adding to cart');
+                return;
+            }
+            
+            const selectedSize = selectedSizes[partNumber] || null;
+            const cartKey = selectedSize ? `${partNumber}-${selectedSize}` : partNumber;
+            
+            const existingItem = cart.find(item => item.cartKey === cartKey);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    ...product, 
+                    quantity,
+                    selectedSize,
+                    cartKey
+                });
+            }
+            
+            updateCart();
+            showNotification(`Added ${quantity}x ${product.name}${selectedSize ? ` (${selectedSize})` : ''}`);
+        }
+
+        function removeFromCart(cartKey) {
+            cart = cart.filter(item => item.cartKey !== cartKey);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const quoteBtn = document.getElementById('quoteBtn');
+            const poInput = document.getElementById('poNumber');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Calculate shipping
+            const shippingCost = subtotal >= 500 ? 0 : 30;
+            const grandTotal = subtotal + shippingCost;
+            
+            // Check minimum order
+            const meetsMinimum = subtotal >= 250;
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = `$${grandTotal.toFixed(2)}`;
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Your cart is empty</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                quoteBtn.disabled = true;
+            } else {
+                let shippingNotice = '';
+                if (!meetsMinimum) {
+                    shippingNotice = `<div class="minimum-order-warning">
+                        <div style="font-size: 1.1rem; margin-bottom: 0.5rem;">⚠ Minimum Order: $250.00</div>
+                        <div style="font-size: 0.95rem;">Add $${(250 - subtotal).toFixed(2)} more to checkout</div>
+                        <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(220, 68, 5, 0.3); font-size: 0.85rem; color: #666;">
+                            💡 Orders $500+ qualify for FREE SHIPPING
+                        </div>
+                    </div>`;
+                } else if (subtotal < 500) {
+                    shippingNotice = `<div class="shipping-notice">
+                        Add $${(500 - subtotal).toFixed(2)} more for FREE SHIPPING!
+                        <div style="font-size: 0.8rem; margin-top: 0.3rem; opacity: 0.8;">Orders $500+ ship free</div>
+                    </div>`;
+                } else {
+                    shippingNotice = `<div class="shipping-notice free-notice">✓ FREE SHIPPING!</div>`;
+                }
+                
+                cartItemsDiv.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <div class="cart-item-name">${item.name}${item.selectedSize ? ` - ${item.selectedSize}` : ''}</div>
+                            <button class="remove-item" onclick="removeFromCart('${item.cartKey}')">×</button>
+                        </div>
+                        <div class="cart-item-details">
+                            <span>${item.part_number} | ${item.uom} × ${item.quantity}</span>
+                            <span class="cart-item-price">$${(item.price * item.quantity).toFixed(2)}</span>
+                        </div>
+                    </div>
+                `).join('') + `
+                    <div class="cart-shipping-info">
+                        ${shippingNotice}
+                        <div class="shipping-line">
+                            <span>Subtotal:</span>
+                            <span class="shipping-amount">$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="shipping-line ${shippingCost === 0 ? 'free-shipping' : ''}">
+                            <span>Shipping:</span>
+                            <span class="shipping-amount">${shippingCost === 0 ? 'FREE' : '$' + shippingCost.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+                
+                checkoutBtn.disabled = !poInput.value.trim() || !meetsMinimum;
+                quoteBtn.disabled = !meetsMinimum;
+            }
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 2500);
+        }
+
+        function submitOrder() {
+            const poNumber = document.getElementById('poNumber').value.trim();
+            
+            if (!poNumber) {
+                alert('Please enter a PO number');
+                return;
+            }
+            
+            if (cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+            
+            // Create order summary
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Check minimum order
+            if (subtotal < 250) {
+                alert(`Minimum order is $250.00. Please add $${(250 - subtotal).toFixed(2)} more to your cart.`);
+                return;
+            }
+            
+            const shippingCost = subtotal >= 500 ? 0 : 30;
+            const grandTotal = subtotal + shippingCost;
+            
+            let orderDetails = `NEW ORDER - PO #${poNumber}\n\n`;
+            orderDetails += `=================================\n`;
+            orderDetails += `ORDER DETAILS\n`;
+            orderDetails += `=================================\n\n`;
+            
+            cart.forEach(item => {
+                orderDetails += `${item.name}${item.selectedSize ? ` - Size: ${item.selectedSize}` : ''}\n`;
+                orderDetails += `Part #: ${item.part_number}\n`;
+                orderDetails += `Quantity: ${item.quantity}\n`;
+                orderDetails += `Unit Price: $${item.price.toFixed(2)}\n`;
+                orderDetails += `Subtotal: $${(item.price * item.quantity).toFixed(2)}\n\n`;
+            });
+            
+            orderDetails += `=================================\n`;
+            orderDetails += `SUBTOTAL: $${subtotal.toFixed(2)}\n`;
+            orderDetails += `SHIPPING: ${shippingCost === 0 ? 'FREE (Order $500+)' : '$' + shippingCost.toFixed(2)}\n`;
+            orderDetails += `GRAND TOTAL: $${grandTotal.toFixed(2)}\n`;
+            orderDetails += `=================================\n`;
+            
+            // Create mailto link
+            const subject = encodeURIComponent(`SafetyMed Order - PO #${poNumber}`);
+            const body = encodeURIComponent(orderDetails);
+            const mailtoLink = `mailto:sales@safetymed.com?subject=${subject}&body=${body}`;
+            
+            // Open email client
+            window.location.href = mailtoLink;
+            
+            showNotification('Opening email client with your order...');
+            
+            // Clear cart after a delay
+            setTimeout(() => {
+                cart = [];
+                updateCart();
+                toggleCart();
+            }, 1000);
+        }
+
+        // Enable/disable checkout button based on PO input
+        document.getElementById('poNumber').addEventListener('input', function() {
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.disabled = !this.value.trim() || cart.length === 0;
+        });
+
+        // Close cart when clicking overlay
+        document.getElementById('overlay').addEventListener('click', function() {
+            const quoteModal = document.getElementById('quoteModal');
+            const cartSidebar = document.getElementById('cartSidebar');
+            
+            if (quoteModal.classList.contains('active')) {
+                closeQuoteModal();
+            } else if (cartSidebar.classList.contains('open')) {
+                toggleCart();
+            }
+        });
+
+        function openQuoteModal() {
+            // Check minimum order
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (subtotal < 250) {
+                alert(`Minimum order is $250.00. Please add $${(250 - subtotal).toFixed(2)} more to your cart.`);
+                return;
+            }
+            
+            // Close cart sidebar first if it's open
+            const cartSidebar = document.getElementById('cartSidebar');
+            cartSidebar.classList.remove('open');
+            
+            // Load saved customer info if available
+            loadCustomerInfo();
+            
+            // Open quote modal
+            const modal = document.getElementById('quoteModal');
+            const overlay = document.getElementById('overlay');
+            
+            // Small delay to ensure cart closes first
+            setTimeout(() => {
+                modal.classList.add('active');
+                overlay.classList.add('active');
+            }, 50);
+        }
+
+        function closeQuoteModal() {
+            const modal = document.getElementById('quoteModal');
+            const overlay = document.getElementById('overlay');
+            modal.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Handle quote form submission
+        document.getElementById('quoteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateQuotePDF();
+        });
+
+        function loadCustomerInfo() {
+            // Load from localStorage
+            const savedInfo = localStorage.getItem('safetymed_customer_info');
+            if (savedInfo) {
+                try {
+                    const info = JSON.parse(savedInfo);
+                    document.getElementById('customerName').value = info.name || '';
+                    document.getElementById('customerEmail').value = info.email || '';
+                    document.getElementById('customerCompany').value = info.company || '';
+                    document.getElementById('shipAddress').value = info.address || '';
+                    document.getElementById('shipCity').value = info.city || '';
+                    document.getElementById('shipState').value = info.state || '';
+                    document.getElementById('shipZip').value = info.zip || '';
+                } catch (e) {
+                    console.error('Error loading customer info:', e);
+                }
+            }
+        }
+
+        function saveCustomerInfo() {
+            // Save to localStorage
+            const info = {
+                name: document.getElementById('customerName').value,
+                email: document.getElementById('customerEmail').value,
+                company: document.getElementById('customerCompany').value,
+                address: document.getElementById('shipAddress').value,
+                city: document.getElementById('shipCity').value,
+                state: document.getElementById('shipState').value,
+                zip: document.getElementById('shipZip').value
+            };
+            localStorage.setItem('safetymed_customer_info', JSON.stringify(info));
+        }
+
+        function generateQuotePDF() {
+            // Get form data
+            const customerName = document.getElementById('customerName').value;
+            const customerEmail = document.getElementById('customerEmail').value;
+            const customerCompany = document.getElementById('customerCompany').value;
+            const shipAddress = document.getElementById('shipAddress').value;
+            const shipCity = document.getElementById('shipCity').value;
+            const shipState = document.getElementById('shipState').value;
+            const shipZip = document.getElementById('shipZip').value;
+
+            // Save customer info for next time
+            saveCustomerInfo();
+
+            // Generate unique random quote number (YS#####)
+            const quoteNumber = generateQuoteNumber();
+            
+            // Get current date and expiration date (30 days from now)
+            const today = new Date();
+            const expirationDate = new Date(today.getTime() + (30 * 24 * 60 * 60 * 1000));
+            
+            const formatDate = (date) => {
+                return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+            };
+
+            // Calculate totals
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const shippingCost = subtotal >= 500 ? 0 : 30;
+            const grandTotal = subtotal + shippingCost;
+
+            // Initialize jsPDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            
+            // Colors
+            const navyBlue = [0, 23, 119];
+            const orange = [220, 68, 5];
+            const gray = [102, 102, 102];
+            const lightGray = [153, 153, 153];
+            
+            // Company Header
+            doc.setFontSize(24);
+            doc.setTextColor(...navyBlue);
+            doc.setFont('helvetica', 'bold');
+            doc.text('SafetyMed', 20, 25);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(...orange);
+            doc.setFont('helvetica', 'normal');
+            doc.text('24 Years at the Heart of Business', 20, 32);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(...navyBlue);
+            doc.text('sales@safetymed.com', 20, 42);
+            doc.text('800.398.8911', 20, 48);
+            
+            // QUOTE Title
+            doc.setFontSize(32);
+            doc.setTextColor(...gray);
+            doc.setFont('helvetica', 'bold');
+            doc.text('QUOTE', pageWidth - 20, 30, { align: 'right' });
+            
+            // Quote Information Box
+            doc.setFontSize(9);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
+            
+            let yPos = 65;
+            const leftCol = 20;
+            const leftVal = 60;
+            const rightCol = 120;
+            const rightVal = 160;
+            
+            // Left side
+            doc.text('Quote No.', leftCol, yPos);
+            doc.text(quoteNumber, leftVal, yPos);
+            
+            yPos += 6;
+            doc.text('Expiration Date', leftCol, yPos);
+            doc.text(formatDate(expirationDate), leftVal, yPos);
+            
+            yPos += 6;
+            doc.text('Terms', leftCol, yPos);
+            doc.text('NET30', leftVal, yPos);
+            
+            yPos += 12;
+            doc.text('Prepared By', leftCol, yPos);
+            doc.text('SafetyMed Sales', leftVal, yPos);
+            
+            yPos += 6;
+            doc.text('Email', leftCol, yPos);
+            doc.text('sales@safetymed.com', leftVal, yPos);
+            
+            // Right side
+            yPos = 65;
+            doc.text('Contact Name', rightCol, yPos);
+            doc.text(customerName, rightVal, yPos);
+            
+            yPos += 6;
+            doc.text('Email', rightCol, yPos);
+            doc.text(customerEmail, rightVal, yPos);
+            
+            // Bill To and Ship To (both same)
+            yPos = 110;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Bill To:', leftCol, yPos);
+            doc.text('Ship To:', rightCol, yPos);
+            
+            doc.setFont('helvetica', 'normal');
+            yPos += 5;
+            
+            // Bill To
+            doc.text(customerCompany, leftCol, yPos);
+            yPos += 5;
+            doc.text(customerName, leftCol, yPos);
+            yPos += 5;
+            doc.text(shipAddress, leftCol, yPos);
+            yPos += 5;
+            doc.text(`${shipCity}, ${shipState} ${shipZip}`, leftCol, yPos);
+            
+            // Ship To (same as Bill To)
+            yPos = 115;
+            doc.text(customerCompany, rightCol, yPos);
+            yPos += 5;
+            doc.text(customerName, rightCol, yPos);
+            yPos += 5;
+            doc.text(shipAddress, rightCol, yPos);
+            yPos += 5;
+            doc.text(`${shipCity}, ${shipState} ${shipZip}`, rightCol, yPos);
+            
+            // Items Table
+            const tableData = cart.map(item => [
+                item.part_number,
+                item.name + (item.selectedSize ? ` - ${item.selectedSize}` : ''),
+                item.uom,
+                item.quantity.toString(),
+                `$${item.price.toFixed(2)}`,
+                `$${(item.price * item.quantity).toFixed(2)}`
+            ]);
+            
+            // Add shipping row
+            if (shippingCost > 0) {
+                tableData.push([
+                    'SHIPPING',
+                    'Standard Shipping (Orders under $500)',
+                    'EA',
+                    '1',
+                    `$${shippingCost.toFixed(2)}`,
+                    `$${shippingCost.toFixed(2)}`
+                ]);
+            } else {
+                tableData.push([
+                    'SHIPPING',
+                    'FREE SHIPPING (Orders $500+)',
+                    'EA',
+                    '1',
+                    '$0.00',
+                    '$0.00'
+                ]);
+            }
+            
+            // Calculate proper table width
+            const tableMargin = 20;
+            const availableWidth = pageWidth - (tableMargin * 2);
+            
+            doc.autoTable({
+                startY: 145,
+                head: [['Item #', 'Product', 'UOM', 'Item\nQuantity', 'Sales\nPrice', 'Total\nPrice']],
+                body: tableData,
+                theme: 'plain',
+                headStyles: {
+                    fillColor: gray,
+                    textColor: [255, 255, 255],
+                    fontSize: 9,
+                    fontStyle: 'bold',
+                    halign: 'center',
+                    valign: 'middle',
+                    cellPadding: 3,
+                    minCellHeight: 12,
+                    lineWidth: { bottom: 0.5 },
+                    lineColor: lightGray
+                },
+                bodyStyles: {
+                    fontSize: 9,
+                    textColor: [0, 0, 0],
+                    valign: 'middle',
+                    cellPadding: 3,
+                    lineWidth: { bottom: 0.5 },
+                    lineColor: lightGray
+                },
+                columnStyles: {
+                    0: { cellWidth: 20, halign: 'left' },
+                    1: { cellWidth: 75, halign: 'left' },
+                    2: { cellWidth: 15, halign: 'center' },
+                    3: { cellWidth: 18, halign: 'center' },
+                    4: { cellWidth: 24, halign: 'right' },
+                    5: { cellWidth: 28, halign: 'right' }
+                },
+                margin: { left: tableMargin, right: tableMargin },
+                styles: {
+                    overflow: 'linebreak',
+                    cellWidth: 'wrap'
+                }
+            });
+            
+            // Totals
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            
+            // Subtotal
+            doc.text('Subtotal', pageWidth - 60, finalY);
+            doc.text(`$${subtotal.toFixed(2)}`, pageWidth - 20, finalY, { align: 'right' });
+            
+            // Shipping
+            doc.text('Shipping', pageWidth - 60, finalY + 6);
+            if (shippingCost === 0) {
+                doc.setTextColor(...navyBlue);
+                doc.text('FREE', pageWidth - 20, finalY + 6, { align: 'right' });
+                doc.setTextColor(0, 0, 0);
+            } else {
+                doc.text(`$${shippingCost.toFixed(2)}`, pageWidth - 20, finalY + 6, { align: 'right' });
+            }
+            
+            // Grand Total
+            doc.setFont('helvetica', 'bold');
+            doc.text('Grand Total', pageWidth - 60, finalY + 13);
+            doc.text(`$${grandTotal.toFixed(2)}`, pageWidth - 20, finalY + 13, { align: 'right' });
+            
+            // Add "Submit Order" section
+            const submitY = finalY + 25;
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...navyBlue);
+            
+            // Create the order email body
+            let emailBody = `CONVERT QUOTE TO ORDER - Quote #${quoteNumber}%0D%0A%0D%0A`;
+            emailBody += `Customer: ${customerCompany}%0D%0A`;
+            emailBody += `Contact: ${customerName}%0D%0A`;
+            emailBody += `Email: ${customerEmail}%0D%0A%0D%0A`;
+            emailBody += `PO NUMBER: [ENTER YOUR PO NUMBER HERE]%0D%0A%0D%0A`;
+            emailBody += `ORDER DETAILS:%0D%0A`;
+            emailBody += `=================================%0D%0A`;
+            
+            cart.forEach(item => {
+                emailBody += `${item.name}${item.selectedSize ? ` - ${item.selectedSize}` : ''}%0D%0A`;
+                emailBody += `Part #: ${item.part_number}%0D%0A`;
+                emailBody += `Quantity: ${item.quantity}%0D%0A`;
+                emailBody += `Price: $${(item.price * item.quantity).toFixed(2)}%0D%0A%0D%0A`;
+            });
+            
+            emailBody += `Subtotal: $${subtotal.toFixed(2)}%0D%0A`;
+            emailBody += `Shipping: ${shippingCost === 0 ? 'FREE' : '$' + shippingCost.toFixed(2)}%0D%0A`;
+            emailBody += `Grand Total: $${grandTotal.toFixed(2)}%0D%0A`;
+            
+            const emailLink = `mailto:sales@safetymed.com?subject=Order%20from%20Quote%20${quoteNumber}&body=${emailBody}`;
+            
+            // Add clickable link text
+            doc.setTextColor(...orange);
+            doc.setFont('helvetica', 'bold');
+            doc.textWithLink('Click here to submit this order via email', pageWidth / 2, submitY, { 
+                align: 'center',
+                url: emailLink
+            });
+            
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(...gray);
+            doc.text('(Opens your email client with order details pre-filled)', pageWidth / 2, submitY + 5, { align: 'center' });
+            
+            // Footer
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7);
+            doc.setTextColor(...gray);
+            
+            const footerY = pageHeight - 25;
+            doc.text('Order today, ship within 24 hours based on product availability at time of order.', pageWidth / 2, footerY, { align: 'center' });
+            doc.text('Payment terms are as stated plus ship fee & applicable sales tax • Return Policy available at safetymed.com/about-us/returns', pageWidth / 2, footerY + 4, { align: 'center' });
+            doc.text('SafetyMed, LLC • 5773 Woodway Drive, Suite 214 • Houston, TX 77057-1501', pageWidth / 2, footerY + 8, { align: 'center' });
+            
+            // Save PDF
+            doc.save(`SafetyMed-Quote-${quoteNumber}.pdf`);
+            
+            showNotification(`Quote PDF generated: ${quoteNumber}`);
+            
+            // Close modal and overlay
+            closeQuoteModal();
+            
+            // Ensure overlay is removed
+            setTimeout(() => {
+                const overlay = document.getElementById('overlay');
+                overlay.classList.remove('active');
+            }, 100);
+        }
+
+        // Initialize
+        renderProducts();
+    </script>
+    </div> <!-- End main-content -->
+
+    <!-- Password Protection Script -->
+    <script>
+        // Encoded password (SHA-256 hash)
+        // Current password: "Yellowstone"
+        // To change password, generate a new SHA-256 hash at: https://emn178.github.io/online-tools/sha256.html
+        const correctPasswordHash = "314a356c641835f1c9a19554d3c0b6178dd026c853d7881283b76bacdd33fa4c";
+
+        // SHA-256 hash function
+        async function hashPassword(password) {
+            const msgBuffer = new TextEncoder().encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // Check password
+        async function checkPassword(event) {
+            event.preventDefault();
+            const passwordInput = document.getElementById('passwordInput');
+            const passwordError = document.getElementById('passwordError');
+            const enteredPassword = passwordInput.value;
+
+            const enteredHash = await hashPassword(enteredPassword);
+
+            if (enteredHash === correctPasswordHash) {
+                // Correct password
+                document.getElementById('passwordOverlay').classList.add('hidden');
+                document.getElementById('mainContent').classList.add('unlocked');
+                // Store in session so user doesn't need to enter again
+                sessionStorage.setItem('authenticated', 'true');
+            } else {
+                // Wrong password
+                passwordError.classList.add('show');
+                                 passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // Check if already authenticated in this session
+        window.addEventListener('load', function() {
+            if (sessionStorage.getItem('authenticated') === 'true') {
+                document.getElementById('passwordOverlay').classList.add('hidden');
+                document.getElementById('mainContent').classList.add('unlocked');
+            }
+        });
+    </script>
+</body>
+</html>
